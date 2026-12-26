@@ -1,0 +1,16 @@
+{
+  "name": "@shards/permissions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/permissions.ts",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": ">=5.8"
+  }
+}
