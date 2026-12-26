@@ -5,6 +5,10 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @shards/db migrate",
+    "dev": "pnpm --filter @shards/api dev",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
   }
