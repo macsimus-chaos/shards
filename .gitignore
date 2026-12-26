@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Secrets stay out of Git; commit a .env.example instead
+.env
+.env.*
+!.env.example
+
+# IntelliJ
+.idea/
+*.iml
