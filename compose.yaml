@@ -1,0 +1,22 @@
+# Local Postgres for development and tests. Port 5433, so it can run beside an installed Postgres.
+name: shards
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shards
+      POSTGRES_PASSWORD: shards
+      POSTGRES_DB: shards
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      # Over TCP: during first-time setup Postgres listens only on its socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "shards"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+volumes:
+  postgres:

@@ -3,13 +3,26 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./migrate": "./src/migrate.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "test": "node --test",
+    "migrate": "node --env-file-if-exists=../../.env src/migrate-cli.ts",
+    "test": "node --env-file-if-exists=../../.env --test",
     "typecheck": "tsc"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "typescript": ">=5.8"
   }
 }

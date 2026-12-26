@@ -1,6 +1,7 @@
 /**
  * Checks the SQL permission rules against packages/permissions on random data.
- * Needs psql and an EMPTY scratch database: TEST_DATABASE_URL=postgres://... node --test
+ * Needs an EMPTY scratch database (TEST_DATABASE_URL) and psql, either on the PATH or in
+ * the Docker Compose service named by TEST_PSQL_SERVICE. See .env.example.
  * Everything runs in a transaction that is rolled back.
  */
 import assert from "node:assert/strict";
@@ -15,11 +16,21 @@ import {
 const url = process.env["TEST_DATABASE_URL"];
 const schema = readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8");
 
+/** The psql command. Inside the container, Postgres is on its own localhost and port. */
+function psql(url: string): [command: string, args: string[]] {
+  const service = process.env["TEST_PSQL_SERVICE"];
+  if (!service) return ["psql", [url]];
+  const inside = new URL(url);
+  inside.host = "127.0.0.1:5432";
+  return ["docker", ["compose", "exec", "-T", service, "psql", inside.href]];
+}
+
 /** Runs SQL on top of a fresh schema and returns the output lines. */
 function run(sql: string): string[] {
   assert.ok(url);
   const input = `begin;\n${schema}\n${sql}\nrollback;`;
-  return execFileSync("psql", [url, "-XqAt", "-v", "ON_ERROR_STOP=1"], {
+  const [command, args] = psql(url);
+  return execFileSync(command, [...args, "-XqAt", "-v", "ON_ERROR_STOP=1"], {
     input, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "pipe"],
   }).split("\n").filter(Boolean);
 }
